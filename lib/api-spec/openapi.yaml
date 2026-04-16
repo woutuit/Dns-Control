@@ -1,22 +1,29 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: DNS & Website Control Panel API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: domains
+    description: Domain management
+  - name: dns
+    description: DNS record management
+  - name: websites
+    description: Website management
+  - name: summary
+    description: Dashboard summary data
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +31,291 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /domains:
+    get:
+      operationId: listDomains
+      tags: [domains]
+      summary: List all domains
+      responses:
+        "200":
+          description: List of domains
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Domain"
+    post:
+      operationId: createDomain
+      tags: [domains]
+      summary: Add a domain
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDomainBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Domain"
+
+  /domains/{id}:
+    get:
+      operationId: getDomain
+      tags: [domains]
+      summary: Get domain by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Domain
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Domain"
+    put:
+      operationId: updateDomain
+      tags: [domains]
+      summary: Update a domain
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateDomainBody"
+      responses:
+        "200":
+          description: Updated domain
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Domain"
+    delete:
+      operationId: deleteDomain
+      tags: [domains]
+      summary: Delete a domain
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /domains/{id}/dns-records:
+    get:
+      operationId: listDnsRecords
+      tags: [dns]
+      summary: List DNS records for a domain
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: DNS records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DnsRecord"
+    post:
+      operationId: createDnsRecord
+      tags: [dns]
+      summary: Create a DNS record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDnsRecordBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DnsRecord"
+
+  /dns-records/{id}:
+    put:
+      operationId: updateDnsRecord
+      tags: [dns]
+      summary: Update a DNS record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateDnsRecordBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DnsRecord"
+    delete:
+      operationId: deleteDnsRecord
+      tags: [dns]
+      summary: Delete a DNS record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /websites:
+    get:
+      operationId: listWebsites
+      tags: [websites]
+      summary: List all websites
+      responses:
+        "200":
+          description: Websites
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Website"
+    post:
+      operationId: createWebsite
+      tags: [websites]
+      summary: Create a website
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateWebsiteBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Website"
+
+  /websites/{id}:
+    get:
+      operationId: getWebsite
+      tags: [websites]
+      summary: Get website by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Website
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Website"
+    put:
+      operationId: updateWebsite
+      tags: [websites]
+      summary: Update a website
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateWebsiteBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Website"
+    delete:
+      operationId: deleteWebsite
+      tags: [websites]
+      summary: Delete a website
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [summary]
+      summary: Dashboard summary stats
+      responses:
+        "200":
+          description: Summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /activity:
+    get:
+      operationId: getRecentActivity
+      tags: [summary]
+      summary: Recent activity feed
+      responses:
+        "200":
+          description: Activity
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +323,231 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    Domain:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        status:
+          type: string
+          enum: [active, pending, expired, suspended]
+        registrar:
+          type: string
+        expiresAt:
+          type: string
+          nullable: true
+        sslEnabled:
+          type: boolean
+        autoRenew:
+          type: boolean
+        nameservers:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required: [id, name, status, registrar, sslEnabled, autoRenew, nameservers, createdAt, updatedAt]
+
+    CreateDomainBody:
+      type: object
+      properties:
+        name:
+          type: string
+        registrar:
+          type: string
+        expiresAt:
+          type: string
+          nullable: true
+        sslEnabled:
+          type: boolean
+        autoRenew:
+          type: boolean
+        nameservers:
+          type: array
+          items:
+            type: string
+      required: [name, registrar, sslEnabled, autoRenew, nameservers]
+
+    UpdateDomainBody:
+      type: object
+      properties:
+        registrar:
+          type: string
+        expiresAt:
+          type: string
+          nullable: true
+        sslEnabled:
+          type: boolean
+        autoRenew:
+          type: boolean
+        nameservers:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum: [active, pending, expired, suspended]
+
+    DnsRecord:
+      type: object
+      properties:
+        id:
+          type: integer
+        domainId:
+          type: integer
+        type:
+          type: string
+          enum: [A, AAAA, CNAME, MX, TXT, NS, SRV, CAA, PTR]
+        name:
+          type: string
+        value:
+          type: string
+        ttl:
+          type: integer
+        priority:
+          type: integer
+          nullable: true
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required: [id, domainId, type, name, value, ttl, createdAt, updatedAt]
+
+    CreateDnsRecordBody:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [A, AAAA, CNAME, MX, TXT, NS, SRV, CAA, PTR]
+        name:
+          type: string
+        value:
+          type: string
+        ttl:
+          type: integer
+        priority:
+          type: integer
+          nullable: true
+      required: [type, name, value, ttl]
+
+    UpdateDnsRecordBody:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [A, AAAA, CNAME, MX, TXT, NS, SRV, CAA, PTR]
+        name:
+          type: string
+        value:
+          type: string
+        ttl:
+          type: integer
+        priority:
+          type: integer
+          nullable: true
+
+    Website:
+      type: object
+      properties:
+        id:
+          type: integer
+        domainId:
+          type: integer
+        domainName:
+          type: string
+        title:
+          type: string
+        status:
+          type: string
+          enum: [online, offline, deploying, error]
+        framework:
+          type: string
+        originUrl:
+          type: string
+        redirectUrl:
+          type: string
+          nullable: true
+        sslStatus:
+          type: string
+          enum: [active, pending, expired, none]
+        lastDeployedAt:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required: [id, domainId, domainName, title, status, framework, originUrl, sslStatus, createdAt, updatedAt]
+
+    CreateWebsiteBody:
+      type: object
+      properties:
+        domainId:
+          type: integer
+        title:
+          type: string
+        framework:
+          type: string
+        originUrl:
+          type: string
+        redirectUrl:
+          type: string
+          nullable: true
+      required: [domainId, title, framework, originUrl]
+
+    UpdateWebsiteBody:
+      type: object
+      properties:
+        title:
+          type: string
+        framework:
+          type: string
+        originUrl:
+          type: string
+        redirectUrl:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [online, offline, deploying, error]
+
+    DashboardSummary:
+      type: object
+      properties:
+        totalDomains:
+          type: integer
+        activeDomains:
+          type: integer
+        expiringDomains:
+          type: integer
+        totalDnsRecords:
+          type: integer
+        totalWebsites:
+          type: integer
+        onlineWebsites:
+          type: integer
+        sslActiveCount:
+          type: integer
+      required: [totalDomains, activeDomains, expiringDomains, totalDnsRecords, totalWebsites, onlineWebsites, sslActiveCount]
+
+    ActivityItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [domain_added, domain_expired, dns_record_added, dns_record_updated, dns_record_deleted, website_deployed, website_offline, ssl_renewed]
+        description:
+          type: string
+        entityName:
+          type: string
+        createdAt:
+          type: string
+      required: [id, type, description, entityName, createdAt]

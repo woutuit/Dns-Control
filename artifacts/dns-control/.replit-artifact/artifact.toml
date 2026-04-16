@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "DNS & Website Control Panel"
+version = "1.0.0"
+id = "artifacts/dns-control"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 20302
+
+[services.development]
+run = "pnpm --filter @workspace/dns-control run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/dns-control", "run", "build" ]
+publicDir = "artifacts/dns-control/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20302"
+BASE_PATH = "/"
