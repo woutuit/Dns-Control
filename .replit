@@ -33,3 +33,11 @@ externalPort = 8081
 [[ports]]
 localPort = 20302
 externalPort = 3000
+
+[userenv]
+
+[userenv.shared]
+MYSQL_HOST = "localhost"
+MYSQL_DATABASE = "Dbnaam"
+MYSQL_USER = "Username"
+MYSQL_PORT = "3306"
